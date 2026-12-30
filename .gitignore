@@ -36,8 +36,10 @@ ScaffoldingReadMe.txt
 **/packages/*
 !**/packages/build/
 
-# EF Migrations
-[Mm]igrations/
+# SQLite local
+*.db
+*.db-shm
+*.db-wal
 
 # Docker
 *.dockerfile

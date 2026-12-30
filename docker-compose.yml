@@ -1,0 +1,8 @@
+services:
+  api:
+    build: .
+    ports:
+      - "5000:8080"
+    environment:
+      # Ambiente de demonstração: habilita o Swagger e o usuário inicial
+      ASPNETCORE_ENVIRONMENT: Development

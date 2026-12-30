@@ -1,6 +1,7 @@
 using System.IO;
 using Infrastructure.Data;
 using Infrastructure.Repositories;
+using Infrastructure.Security;
 using Application.Services;
 using Core.Interfaces;
 using API.Middleware;
@@ -32,6 +33,7 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
 
 // 2. Injeção de dependência das camadas
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddScoped<AuthService>();
 
 // 3. Controllers
@@ -98,9 +100,11 @@ using (var scope = app.Services.CreateScope())
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         db.Database.Migrate();
 
-        if (!db.Users.Any())
+        // Usuário de demonstração: criado apenas em desenvolvimento
+        if (app.Environment.IsDevelopment() && !db.Users.Any())
         {
-            db.Users.Add(new Core.Entities.User("admin", "admin123"));
+            var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+            db.Users.Add(new Core.Entities.User("admin", hasher.Hash("admin123")));
             db.SaveChanges();
         }
     }

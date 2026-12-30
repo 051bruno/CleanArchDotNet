@@ -12,17 +12,19 @@ public class AuthService
 {
     private readonly IUserRepository _repository;
     private readonly IConfiguration _config;
+    private readonly IPasswordHasher _hasher;
 
-    public AuthService(IUserRepository repository, IConfiguration config)
+    public AuthService(IUserRepository repository, IConfiguration config, IPasswordHasher hasher)
     {
         _repository = repository;
         _config = config;
+        _hasher = hasher;
     }
 
     public async Task<string?> Authenticate(string username, string password)
     {
         var user = await _repository.GetByUsernameAsync(username);
-        if (user == null || user.Password != password) return null;
+        if (user == null || !_hasher.Verify(password, user.PasswordHash)) return null;
 
         var tokenHandler = new JwtSecurityTokenHandler();
 
